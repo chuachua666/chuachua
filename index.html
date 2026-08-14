@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的主页 - 线条小狗</title>
+  <style>
+    /* ===== CSS 变量 ===== */
+    :root {
+      --bg: #FEFCF5;
+      --card-bg: #FFFDF6;
+      --cream: #FFF3D6;
+      --cream-deep: #FFE4A0;
+      --text: #4A3728;
+      --text-light: #8B7355;
+      --border: #E8DCC8;
+      --accent: #FFB380;
+      --footer-bg: #F5ECD7;
+      --shadow: 0 4px 20px rgba(74, 55, 40, 0.08);
+      --shadow-hover: 0 8px 32px rgba(74, 55, 40, 0.14);
+      --radius: 22px;
+      --max-width: 1200px;
+    }
+
+    /* ===== Reset ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+      position: relative;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; height: auto; display: block; }
+
+    /* ===== 背景散点（全局淡纹理） ===== */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(232, 220, 200, 0.5) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+    /* 让内容在散点之上 */
+    .nav, .hero, .section, .footer, .back-to-top { position: relative; z-index: 1; }
+
+    /* ===== 手绘风格分隔线 ===== */
+    .hand-divider {
+      width: 120px;
+      height: 4px;
+      margin: 0 auto;
+      border: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='4' viewBox='0 0 40 4'%3E%3Cpath d='M0 2 Q5 0 10 2 Q15 4 20 2 Q25 0 30 2 Q35 4 40 2' fill='none' stroke='%23E8DCC8' stroke-width='2'/%3E%3C/svg%3E") repeat-x;
+      opacity: 0.8;
+    }
+
+    /* ===== SVG 装饰元素 ===== */
+    .svg-paw, .svg-bone {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.45;
+      color: var(--border);
+    }
+
+    /* ===== 浮动 emoji 装饰 ===== */
+    .deco {
+      position: absolute;
+      pointer-events: none;
+      animation: float 4s ease-in-out infinite;
+      opacity: 0.55;
+      font-size: 1.5rem;
+    }
+
+    /* ===== 图片贴纸装饰（多形状裁剪小狗图） ===== */
+    .sticker {
+      position: absolute;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      box-shadow: var(--shadow);
+      animation: float 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* 形状变体 */
+    .sticker.arch { border-radius: 50% 50% 18px 18px; }           /* 拱形 */
+    .sticker.squiggle { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; } /* 手绘不规则 */
+    .sticker.squircle { border-radius: 22px; }                     /* 圆角方形 */
+    .sticker.blob { border-radius: 60% 40% 55% 45% / 50% 60% 40% 55%; }  /* 水泡形 */
+    .sticker.leaf { border-radius: 0 50% 0 50%; }                  /* 叶子形 */
+    .sticker.hex { border-radius: 50% 50% 12px 12px / 12px 12px 50% 50%; } /* 盾形 */
+
+    /* ===== 导航栏 ===== */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 16px 0;
+      transition: all 0.35s ease;
+    }
+    .nav.scrolled {
+      background: rgba(254, 252, 245, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 16px rgba(74, 55, 40, 0.06);
+      padding: 10px 0;
+    }
+    .nav-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-logo {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-logo::before { content: "🐾"; font-size: 1.3rem; }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      position: relative;
+      padding: 4px 0;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* ===== 通用区块 ===== */
+    .section { padding: 90px 24px; position: relative; }
+    .section-inner { max-width: var(--max-width); margin: 0 auto; position: relative; }
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+    .section-subtitle { text-align: center; color: var(--text-light); font-size: 1rem; margin-bottom: 36px; }
+    .title-deco {
+      display: inline-block;
+      font-size: 1.2em;
+      margin: 0 6px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding-top: 60px;
+    }
+    .hero-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px dashed var(--border);
+      opacity: 0.5;
+      animation: spinSlow 60s linear infinite;
+    }
+    .hero-bg-circle.c1 { width: 400px; height: 400px; top: -120px; right: -100px; }
+    .hero-bg-circle.c2 { width: 200px; height: 200px; bottom: 80px; left: -60px; animation-duration: 45s; animation-direction: reverse; }
+    .hero-bg-circle.c3 { width: 120px; height: 120px; top: 30%; left: 8%; animation-duration: 35s; }
+    .hero-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      width: 100%;
+    }
+    .hero-text { animation: fadeInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+    .hero-welcome {
+      display: inline-block;
+      background: var(--cream);
+      color: var(--text-light);
+      padding: 6px 18px;
+      border-radius: 20px 6px 20px 6px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      border: 1.5px dashed var(--border);
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .hero-title .highlight { color: var(--accent); }
+    .hero-desc { font-size: 1.1rem; color: var(--text-light); margin-bottom: 32px; max-width: 420px; }
+    .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-btn {
+      display: inline-block;
+      background: var(--cream-deep);
+      border: 2px solid var(--border);
+      border-radius: 25px 8px 25px 8px;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .hero-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      border-radius: 8px 25px 8px 25px;
+      transform: translateY(-2px);
+    }
+    .hero-btn.ghost { background: transparent; }
+    .hero-btn.ghost:hover { background: var(--cream); color: var(--text); border-color: var(--accent); }
+    .hero-img-wrap {
+      position: relative;
+      animation: fadeInUp 0.8s 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+      display: flex;
+      justify-content: center;
+    }
+    /* 裁剪后的 Hero 图：固定比例圆角卡片 */
+    .hero-img {
+      width: 360px;
+      height: 430px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .hero-img:hover { transform: scale(1.03); box-shadow: var(--shadow-hover); }
+    .hero-img-wrap .float-deco {
+      position: absolute;
+      font-size: 1.8rem;
+      animation: float 3s ease-in-out infinite;
+      opacity: 0.75;
+    }
+    .hero-img-wrap .d1 { top: -16px; right: 8%; animation-delay: 0.3s; }
+    .hero-img-wrap .d2 { bottom: 6%; left: 2%; animation-delay: 1s; }
+    .hero-img-wrap .d3 { top: 40%; left: -6%; animation-delay: 1.6s; }
+    .hero-scroll {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: bounce 2s ease-in-out infinite;
+      color: var(--text-light);
+      font-size: 0.85rem;
+    }
+    .hero-scroll-arrow {
+      width: 24px; height: 24px;
+      border-right: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      transform: rotate(45deg);
+    }
+
+    /* ===== About ===== */
+    .about { background: linear-gradient(180deg, var(--bg) 0%, var(--cream) 50%, var(--bg) 100%); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: center; }
+    .about-img {
+      width: 260px;
+      height: 320px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      box-shadow: var(--shadow);
+      justify-self: center;
+      animation: float 4s ease-in-out infinite;
+    }
+    .about-text h3 { font-size: 1.5rem; margin-bottom: 16px; }
+    .about-text p { color: var(--text-light); margin-bottom: 20px; font-size: 1rem; line-height: 1.8; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .tag {
+      background: #fff;
+      border: 1.5px dashed var(--border);
+      border-radius: 20px 6px 20px 6px;
+      padding: 6px 16px;
+      font-size: 0.9rem;
+      color: var(--text-light);
+      transition: all 0.3s ease;
+      transform: rotate(var(--r, 0deg));
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .tag:hover {
+      background: var(--cream-deep);
+      border-color: var(--accent);
+      color: var(--text);
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    /* ===== Stats 统计 ===== */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .stat-card {
+      background: var(--card-bg);
+      border: 2px dashed var(--border);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      padding: 32px 20px;
+      text-align: center;
+      transition: all 0.35s ease;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .stat-card:nth-child(even) { border-radius: 15px 225px 15px 255px / 225px 15px 255px 15px; }
+    .stat-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+    .stat-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+    .stat-number { font-size: 2.2rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+    .stat-label { font-size: 0.9rem; color: var(--text-light); margin-top: 4px; }
+
+    /* ===== Moments 日常时间线 ===== */
+    .moments { background: var(--cream); }
+    .timeline { position: relative; max-width: 680px; margin: 0 auto; padding: 0 0 0 32px; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 10px; top: 8px; bottom: 8px;
+      width: 2px;
+      border-left: 2px dashed var(--border);
+    }
+    .moment { position: relative; margin-bottom: 32px; }
+    .moment:last-child { margin-bottom: 0; }
+    .moment::before {
+      content: "🐾";
+      position: absolute;
+      left: -34px; top: 4px;
+      font-size: 1.1rem;
+      background: var(--cream);
+      line-height: 1;
+    }
+    .moment-card {
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 20px 8px 20px 8px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .moment-card:hover { transform: translateX(6px); box-shadow: var(--shadow-hover); }
+    .moment-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      flex-shrink: 0;
+    }
+    .moment-content .moment-date { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+    .moment-content p { color: var(--text); font-size: 0.95rem; }
+
+    /* ===== Love 恋爱日常（拍立得相框） ===== */
+    .love { background: linear-gradient(180deg, var(--bg) 0%, #FFF0F3 55%, var(--bg) 100%); }
+    .love-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 32px;
+    }
+    .love-card {
+      background: #fff;
+      padding: 14px 14px 20px;
+      box-shadow: var(--shadow);
+      border-radius: 4px;
+      transition: all 0.35s ease;
+      transform: rotate(var(--rot, 0deg));
+      width: 240px;
+    }
+    .love-card:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.03);
+      box-shadow: var(--shadow-hover);
+      z-index: 2;
+    }
+    .love-photo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 2px;
+      background: #f6f0f2;
+      position: relative;
+    }
+    .love-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .love-photo .love-hint {
+      position: absolute;
+      bottom: 8px; right: 8px;
+      background: rgba(255,255,255,0.88);
+      color: var(--text-light);
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .love-date {
+      display: block;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #F48FB1;
+      font-weight: 600;
+    }
+    .love-card p {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .love-add {
+      border: 2px dashed var(--border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--text-light);
+      width: 240px;
+      min-height: 320px;
+      transition: all 0.3s ease;
+      background: rgba(255,255,255,0.4);
+      cursor: pointer;
+    }
+    .love-add:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+    .love-add .plus { font-size: 2rem; line-height: 1; }
+    .love-tip {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--text-light);
+      font-size: 0.85rem;
+    }
+    /* 恋爱纪念日 + 心愿清单 */
+    .love-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      max-width: 840px;
+      margin: 48px auto 0;
+    }
+    .love-days-card {
+      background: #FFF0F3;
+      border: 2px dashed #F8C8D8;
+      border-radius: 22px;
+      padding: 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .love-days-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("线条小狗/微信图片_20260813154519_33_27.png");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.3;
+      pointer-events: none;
+      border-radius: 22px;
+    }
+    .love-days-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    .love-wishlist {
+      background: var(--card-bg);
+      border: 2px dashed #F8C8D8;
+      border-radius: 22px;
+      padding: 32px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .love-wishlist::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("线条小狗/微信图片_20260813154521_35_27.png");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+      pointer-events: none;
+      border-radius: 22px;
+    }
+    .love-wishlist > * {
+      position: relative;
+      z-index: 1;
+    }
+    .love-days-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+    .love-days-title {
+      font-size: 1rem;
+      color: var(--text-light);
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+    .love-days-number {
+      font-size: 5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FF6B9D 0%, #F48FB1 45%, #FF9A8B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      line-height: 1;
+      letter-spacing: 3px;
+      filter: drop-shadow(0 3px 8px rgba(244, 143, 177, 0.45));
+    }
+    .love-days-unit {
+      font-size: 1.2rem;
+      color: #F48FB1;
+      font-weight: 600;
+      margin-top: 8px;
+      letter-spacing: 4px;
+    }
+    .love-days-date {
+      color: var(--text-light);
+      margin-top: 18px;
+      font-size: 0.9rem;
+    }
+    .love-wishlist h3 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .wish-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .wish-item:last-child { border-bottom: none; }
+    .wish-item.done {
+      color: var(--text-light);
+      text-decoration: line-through;
+    }
+    .wish-check {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #F48FB1;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #F48FB1;
+    }
+
+    /* ===== Music 最近在听 ===== */
+    .music { background: linear-gradient(180deg, var(--bg) 0%, var(--cream) 50%, var(--bg) 100%); }
+    .music-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .music-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.35s ease;
+      border: 1.5px dashed var(--border);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .music-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+    }
+    .music-cover {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.10);
+    }
+    .music-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .music-artist {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+/* ===== Books 最近在读 ===== */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .book-card {
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px 20px 20px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      transition: all 0.35s ease;
+      position: relative;
+      padding-left: 28px;
+    }
+    .book-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 8px;
+      background: linear-gradient(180deg, #FFB380, #F48FB1);
+      border-radius: 14px 0 0 14px;
+    }
+    .book-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+    .book-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .book-author {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin-bottom: 10px;
+    }
+    .book-note {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* ===== Movies 最近在看 ===== */
+    .movies { background: linear-gradient(180deg, var(--bg) 0%, var(--cream) 50%, var(--bg) 100%); }
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .movie-card {
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.35s ease;
+    }
+    .movie-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+    .movie-emoji {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .movie-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .movie-tag {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .movie-note {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* ===== Travel 想去的地方 ===== */
+    .travel-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .travel-card {
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 20px;
+      padding: 26px 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.35s ease;
+    }
+    .travel-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+    .travel-emoji {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .travel-place {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .travel-reason {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+/* ===== Goods 心水好物 ===== */
+    .goods-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .good-card {
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 20px;
+      padding: 26px 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.35s ease;
+    }
+    .good-card:hover {
+      transform: translateY(-5px) rotate(1deg);
+      box-shadow: var(--shadow-hover);
+    }
+    .good-emoji {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .good-name {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .good-note {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* ===== Friends 友情链接 ===== */
+    .friends { background: linear-gradient(180deg, var(--bg) 0%, var(--cream) 50%, var(--bg) 100%); }
+    .friends-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .friend-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 20px;
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+    .friend-link:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+    }
+    .friend-emoji {
+      font-size: 1.4rem;
+    }
+    .friend-name {
+      font-weight: 600;
+    }
+
+    /* ===== Messages 留言板 ===== */
+    .messages-list {
+      max-width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: row;
+      gap: 16px;
+      overflow-x: auto;
+      padding: 8px 0 16px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .messages-list::-webkit-scrollbar {
+      height: 6px;
+    }
+    .messages-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+    .message {
+      flex: 0 0 280px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      scroll-snap-align: start;
+    }
+    .message-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .message-bubble {
+      background: var(--card-bg);
+      border: 1.5px dashed var(--border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      flex: 1;
+    }
+    .message-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .message-text {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .message-form {
+      max-width: 680px;
+      margin: 32px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .msg-name-input {
+      width: 140px;
+      padding: 10px 14px;
+      border: 1.5px dashed var(--border);
+      border-radius: 20px;
+      background: var(--card-bg);
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+    }
+    .msg-name-input:focus { border-color: var(--accent); }
+    .msg-text-input {
+      flex: 1; min-width: 200px;
+      padding: 10px 14px;
+      border: 1.5px dashed var(--border);
+      border-radius: 20px;
+      background: var(--card-bg);
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      resize: none;
+    }
+    .msg-text-input:focus { border-color: var(--accent); }
+    .msg-submit-btn {
+      padding: 10px 24px;
+      background: var(--cream-deep);
+      border: 1.5px dashed var(--border);
+      border-radius: 20px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .msg-submit-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ===== Notes 小确幸便签 ===== */
+    .notes-wall {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .note {
+      background: #FFF9E6;
+      padding: 24px 20px 20px;
+      width: 200px;
+      box-shadow: 2px 3px 10px rgba(0,0,0,0.08);
+      transform: rotate(var(--rot, 0deg));
+      transition: all 0.35s ease;
+      position: relative;
+    }
+    .note::before {
+      content: "";
+      position: absolute;
+      top: -8px; left: 50%;
+      transform: translateX(-50%);
+      width: 32px; height: 8px;
+      background: rgba(0,0,0,0.07);
+      border-radius: 2px;
+    }
+    .note:hover {
+      transform: rotate(0deg) scale(1.05);
+      box-shadow: 2px 6px 18px rgba(0,0,0,0.12);
+      z-index: 2;
+    }
+    .note .note-date {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .note p {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ===== Quote 语录 ===== */
+    .quote-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 60px; align-items: center; }
+    .quote-img {
+      width: 280px;
+      height: 280px;
+      object-fit: cover;
+      object-position: center;
+      justify-self: center;
+      border-radius: 50%;
+      box-shadow: var(--shadow);
+      animation: float 5s ease-in-out infinite;
+    }
+    .quote-text {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text);
+      position: relative;
+      padding-left: 28px;
+    }
+    .quote-text::before {
+      content: "“";
+      position: absolute;
+      left: 0; top: -20px;
+      font-size: 4rem;
+      color: var(--accent);
+      opacity: 0.4;
+      font-family: Georgia, serif;
+    }
+    .quote-author { margin-top: 16px; color: var(--text-light); font-size: 0.95rem; }
+
+    /* ===== Contact ===== */
+    .contact-card {
+      background: var(--card-bg);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      border: 2px dashed var(--border);
+      padding: 48px 40px;
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .contact-card::before {
+      content: "🐾";
+      position: absolute;
+      top: -20px; left: 30px;
+      font-size: 2rem;
+      opacity: 0.6;
+      animation: float 3s ease-in-out infinite;
+    }
+    .contact-card::after {
+      content: "🐾";
+      position: absolute;
+      bottom: -20px; right: 30px;
+      font-size: 1.6rem;
+      opacity: 0.5;
+      animation: float 3s 1s ease-in-out infinite;
+    }
+    .contact-card h3 { font-size: 1.4rem; margin-bottom: 8px; }
+    .contact-card p { color: var(--text-light); margin-bottom: 24px; }
+    .contact-links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--cream);
+      border-radius: 20px 6px 20px 6px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: all 0.3s ease;
+    }
+    .contact-link:hover { background: var(--cream-deep); border-color: var(--accent); transform: translateY(-2px); }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: var(--footer-bg);
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-light);
+      font-size: 0.9rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .footer .hand-divider { margin-bottom: 24px; }
+
+    /* ===== 回到顶部 ===== */
+    .back-to-top {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: var(--cream-deep);
+      border: 2px dashed var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px);
+      transition: all 0.35s ease;
+      box-shadow: var(--shadow);
+      z-index: 999;
+    }
+    .back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+    .back-to-top:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+    /* ===== 滚动渐入动画 ===== */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== 关键帧 ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes wag {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(12deg); }
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 1024px) {
+      .music-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .books-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .movies-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .travel-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .goods-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .hero-inner { gap: 40px; }
+      .about-grid { gap: 40px; }
+      .quote-grid { gap: 40px; }
+    }
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+      .hero-desc { margin: 0 auto 32px; }
+      .hero-btns { justify-content: center; }
+      .hero-img { width: 260px; height: 320px; }
+      .about-grid { grid-template-columns: 1fr; text-align: center; }
+      .about-img { width: 200px; height: 250px; }
+      .tags { justify-content: center; }
+      .quote-grid { grid-template-columns: 1fr; text-align: center; }
+      .music-grid { grid-template-columns: 1fr; max-width: 400px; }
+      .books-grid { grid-template-columns: 1fr; max-width: 400px; }
+      .movies-grid { grid-template-columns: 1fr; max-width: 400px; }
+      .quote-img { width: 200px; height: 200px; }
+      .quote-text { padding-left: 0; text-align: center; }
+      .quote-text::before { left: 50%; transform: translateX(-50%); top: -30px; }
+      .quote-author { text-align: center; }
+      .nav-links { gap: 20px; }
+      .section { padding: 60px 16px; }
+      .hero-bg-circle.c1 { width: 250px; height: 250px; top: -80px; right: -60px; }
+      .hero-bg-circle.c2 { display: none; }
+      .love-card, .love-add { width: 180px; min-height: 260px; }
+      .love-bottom { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .nav-links { gap: 14px; font-size: 0.85rem; }
+      .hero-img { width: 220px; height: 280px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .contact-card { padding: 32px 20px; }
+      .back-to-top { bottom: 20px; right: 20px; width: 40px; height: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 导航栏 ===== -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">chuachua</a>
+      <ul class="nav-links">
+        <li><a href="#about">关于我</a></li>
+        <li><a href="#moments">日常</a></li>
+        <li><a href="#love">恋爱</a></li>
+        <li><a href="#contact">联系我</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===== Hero ===== -->
+  <header class="hero" id="hero">
+    <div class="hero-bg-circle c1"></div>
+    <div class="hero-bg-circle c2"></div>
+    <div class="hero-bg-circle c3"></div>
+
+    <!-- 装饰：爪印 -->
+    <svg class="svg-paw" style="right: 8%; top: 18%; width: 40px; height: 40px; animation: float 5s ease-in-out infinite;" viewBox="0 0 100 100" fill="currentColor">
+      <ellipse cx="50" cy="62" rx="24" ry="20"/>
+      <ellipse cx="18" cy="34" rx="8" ry="10"/>
+      <ellipse cx="38" cy="20" rx="8" ry="10"/>
+      <ellipse cx="62" cy="20" rx="8" ry="10"/>
+      <ellipse cx="82" cy="34" rx="8" ry="10"/>
+    </svg>
+    <svg class="svg-paw" style="left: 30%; bottom: 20%; width: 28px; height: 28px; animation: float 6s 1s ease-in-out infinite;" viewBox="0 0 100 100" fill="currentColor">
+      <ellipse cx="50" cy="62" rx="24" ry="20"/>
+      <ellipse cx="18" cy="34" rx="8" ry="10"/>
+      <ellipse cx="38" cy="20" rx="8" ry="10"/>
+      <ellipse cx="62" cy="20" rx="8" ry="10"/>
+      <ellipse cx="82" cy="34" rx="8" ry="10"/>
+    </svg>
+    <!-- 装饰：骨头 -->
+    <svg class="svg-bone" style="right: 22%; top: 10%; width: 48px; height: 20px; animation: float 4s 0.5s ease-in-out infinite;" viewBox="0 0 100 40" fill="currentColor">
+      <rect x="20" y="12" width="60" height="16" rx="4"/>
+      <circle cx="20" cy="14" r="10"/>
+      <circle cx="20" cy="26" r="10"/>
+      <circle cx="80" cy="14" r="10"/>
+      <circle cx="80" cy="26" r="10"/>
+    </svg>
+
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="hero-welcome">🐶 欢迎来做客</span>
+        <h1 class="hero-title">
+          嗨，我是<br><span class="highlight">chuachua</span>
+        </h1>
+        <p class="hero-desc">
+          一个热爱生活、喜欢可爱事物的人。这里有我收集的线条小狗，也有我的小世界。
+        </p>
+        <div class="hero-btns">
+          <a href="#moments" class="hero-btn">看看我的日常 →</a>
+          <a href="#about" class="hero-btn ghost">认识一下我</a>
+        </div>
+      </div>
+      <div class="hero-img-wrap">
+        <span class="float-deco d1">🐾</span>
+        <span class="float-deco d2">💛</span>
+        <span class="float-deco d3">🦴</span>
+        <img class="hero-img"
+             src="线条小狗/微信图片_20260813154452_9_27.png"
+             alt="线条小狗"
+             width="1320" height="2868"
+             loading="eager">
+        <img class="sticker blob" src="线条小狗/微信图片_20260813154510_25_27.png" alt="" style="bottom: -24px; right: -18px; width: 210px; height: 210px; animation-delay: 0.5s;" loading="lazy">
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="hero-scroll-arrow"></div>
+      <span>往下滑</span>
+    </div>
+  </header>
+
+  <!-- ===== 关于我 ===== -->
+  <section class="section about reveal" id="about">
+    <!-- 装饰 -->
+    <span class="deco" style="top: 40px; left: 6%;">🦴</span>
+    <span class="deco" style="top: 120px; right: 5%; animation-delay: 1.2s;">🐾</span>
+    <img class="sticker squiggle" src="线条小狗/微信图片_20260813154455_11_27.png" alt="" style="bottom: 24px; right: 3%; width: 120px; height: 120px; animation-delay: 0.6s;" loading="lazy">
+    <div class="section-inner">
+      <h2 class="section-title">关于我 <span class="title-deco">🐶</span></h2>
+      <p class="section-subtitle">一只喜欢线条小狗的人类</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="about-grid">
+        <img class="about-img"
+             src="线条小狗/微信图片_20260813154454_10_27.png"
+             alt="关于我"
+             width="1320" height="2868"
+             loading="lazy">
+        <div class="about-text">
+          <h3>你好呀！</h3>
+          <p>
+            我是一个热爱生活、喜欢收集可爱事物的人。<br>
+            线条小狗是我最喜欢的 IP 之一，每次看到它们简单的线条和治愈的表情，心情就会变好。<br>
+            希望这个页面也能给你带来一点点温暖。
+          </p>
+          <div class="tags">
+            <a href="#" class="tag" style="--r: -2deg;">🐶 线条小狗爱好者</a>
+            <a href="#" class="tag" style="--r: 1.5deg;">☕ 咖啡依赖</a>
+            <a href="#" class="tag" style="--r: -1deg;">🎨 喜欢画画</a>
+            <a href="#" class="tag" style="--r: 2deg;">📷 摄影入门</a>
+            <a href="#" class="tag" style="--r: -1.5deg;">🌿 植物杀手</a>
+            <a href="#" class="tag" style="--r: 1deg;">🎵 音乐是命</a>
+            <a href="#" class="tag" style="--r: -2deg;">📚 读闲书</a>
+            <a href="#" class="tag" style="--r: 1.5deg;">🍰 甜品胃</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 统计 ===== -->
+  <section class="section reveal" id="stats">
+    <span class="deco" style="top: 60px; right: 8%; animation-delay: 0.6s;">💛</span>
+    <img class="sticker arch" src="线条小狗/微信图片_20260813154457_13_27.png" alt="" style="top: 45%; left: 2%; width: 130px; height: 130px; animation-delay: 0.3s;" loading="lazy">
+    <img class="sticker hex" src="线条小狗/微信图片_20260813154500_16_27.png" alt="" style="top: 28%; right: 2%; width: 160px; height: 160px; animation-delay: 1.2s;" loading="lazy">
+    <div class="section-inner">
+      <h2 class="section-title">我的小数据 <span class="title-deco">📊</span></h2>
+      <p class="section-subtitle">关于我和线条小狗的一些数字</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-emoji">🐶</span>
+          <div class="stat-number" data-target="29">0</div>
+          <div class="stat-label">张线条小狗</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-emoji">📅</span>
+          <div class="stat-number" data-target="365">0</div>
+          <div class="stat-label">天喜欢它</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-emoji">💛</span>
+          <div class="stat-number" data-target="100">0</div>
+          <div class="stat-label">% 治愈指数</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-emoji">☕</span>
+          <div class="stat-number" data-target="999">0</div>
+          <div class="stat-label">杯咖啡下肚</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 日常时间线 ===== -->
+  <section class="section moments reveal" id="moments">
+    <span class="deco" style="top: 50px; right: 8%; animation-delay: 0.8s;">☕</span>
+    <span class="deco" style="bottom: 40px; left: 5%; animation-delay: 1.5s;">🐾</span>
+    <img class="sticker blob" src="线条小狗/微信图片_20260813154505_20_27.png" alt="" style="top: 45%; left: 3%; width: 140px; height: 140px; animation-delay: 0.7s;" loading="lazy">
+    <div class="section-inner">
+      <h2 class="section-title">我的日常 <span class="title-deco">📝</span></h2>
+      <p class="section-subtitle">一些碎碎念，和线条小狗有关的日子</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="timeline">
+        <div class="moment">
+          <a href="#" class="moment-card">
+            <img class="moment-img" src="线条小狗/微信图片_20260813154456_12_27.png" alt="日常" loading="lazy">
+            <div class="moment-content">
+              <span class="moment-date">2026-08-10</span>
+              <p>今天又收了几张新的线条小狗表情包，立刻用上了，开心！</p>
+            </div>
+          </a>
+        </div>
+        <div class="moment">
+          <a href="#" class="moment-card">
+            <img class="moment-img" src="线条小狗/微信图片_20260813154506_21_27.png" alt="日常" loading="lazy">
+            <div class="moment-content">
+              <span class="moment-date">2026-08-03</span>
+              <p>用线条小狗做了新头像，被朋友们夸可爱，嘿嘿。</p>
+            </div>
+          </a>
+        </div>
+        <div class="moment">
+          <a href="#" class="moment-card">
+            <img class="moment-img" src="线条小狗/微信图片_20260813154520_34_27.png" alt="日常" loading="lazy">
+            <div class="moment-content">
+              <span class="moment-date">2026-07-28</span>
+              <p>把手机壁纸换成了线条小狗，每次解锁都被治愈到。</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 最近在听 ===== -->
+  <section class="section music reveal" id="music">
+    <span class="deco" style="top: 50px; right: 8%; animation-delay: 0.5s;">🎵</span>
+    <span class="deco" style="bottom: 40px; left: 5%; animation-delay: 1.3s;">🎶</span>
+    <div class="section-inner">
+      <h2 class="section-title">最近在听 <span class="title-deco">🎵</span></h2>
+      <p class="section-subtitle">耳机是我的小世界</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="music-grid">
+        <a href="https://y.qq.com/n/ryqq/playlist/8954689153" target="_blank" class="music-card">
+          <img class="music-cover" src="线条小狗/微信图片_20260813154503_18_27.png" alt="歌单" loading="lazy">
+          <div class="music-name">小狗乖乖</div>
+          <div class="music-artist">治愈系歌单</div>
+        </a>
+        <a href="https://y.qq.com/n/ryqq/playlist/8954689153" target="_blank" class="music-card">
+          <img class="music-cover" src="线条小狗/微信图片_20260813154504_19_27.png" alt="歌单" loading="lazy">
+          <div class="music-name">晴天散步</div>
+          <div class="music-artist">轻快小调</div>
+        </a>
+        <a href="https://y.qq.com/n/ryqq/playlist/8954689153" target="_blank" class="music-card">
+          <img class="music-cover" src="线条小狗/微信图片_20260813154509_24_27.png" alt="歌单" loading="lazy">
+          <div class="music-name">晚安好梦</div>
+          <div class="music-artist">睡前助眠</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+<!-- ===== 最近在读 ===== -->
+  <section class="section reveal" id="books">
+    <span class="deco" style="top: 50px; left: 6%; animation-delay: 0.5s;">📚</span>
+    <span class="deco" style="bottom: 40px; right: 5%; animation-delay: 1.3s;">📖</span>
+    <div class="section-inner">
+      <h2 class="section-title">最近在读 <span class="title-deco">📚</span></h2>
+      <p class="section-subtitle">在文字里躲一会儿</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="books-grid">
+        <div class="book-card">
+          <div class="book-name">《小王子》</div>
+          <div class="book-author">圣埃克苏佩里</div>
+          <p class="book-note">每次读都有新的温柔。</p>
+        </div>
+        <div class="book-card">
+          <div class="book-name">《解忧杂货店》</div>
+          <div class="book-author">东野圭吾</div>
+          <p class="book-note">温暖到想哭的故事。</p>
+        </div>
+        <div class="book-card">
+          <div class="book-name">《山茶文具店》</div>
+          <div class="book-author">小川糸</div>
+          <p class="book-note">手写的温度，慢生活的浪漫。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 最近在看 ===== -->
+  <section class="section movies reveal" id="movies">
+    <span class="deco" style="top: 50px; right: 7%; animation-delay: 0.6s;">🎬</span>
+    <span class="deco" style="bottom: 40px; left: 5%; animation-delay: 1.4s;">🍿</span>
+    <div class="section-inner">
+      <h2 class="section-title">最近在看 <span class="title-deco">🎬</span></h2>
+      <p class="section-subtitle">那些让人心里一软的画面</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="movies-grid">
+        <div class="movie-card">
+          <span class="movie-emoji">🎬</span>
+          <div class="movie-name">《你的名字》</div>
+          <div class="movie-tag">动画 · 爱情</div>
+          <p class="movie-note">画面美到窒息。</p>
+        </div>
+        <div class="movie-card">
+          <span class="movie-emoji">🌿</span>
+          <div class="movie-name">《夏目友人帐》</div>
+          <div class="movie-tag">治愈 · 妖怪</div>
+          <p class="movie-note">每一集都温柔治愈。</p>
+        </div>
+        <div class="movie-card">
+          <span class="movie-emoji">💗</span>
+          <div class="movie-name">《怦然心动》</div>
+          <div class="movie-tag">爱情 · 青春</div>
+          <p class="movie-note">青梅竹马的纯真。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 恋爱日常 ===== -->
+  <!-- 💡 以后上传新照片的方法：
+       1. 把照片文件放到「线条小狗」文件夹（或任意文件夹）
+       2. 复制下面任意一个 .love-card 块，把 src="线条小狗/xxx.png" 改成你的照片路径
+       3. 修改日期和文字即可 -->
+  <section class="section love reveal" id="love">
+    <span class="deco" style="top: 50px; left: 6%; animation-delay: 0.5s;">💕</span>
+    <span class="deco" style="top: 120px; right: 5%; animation-delay: 1.4s;">💗</span>
+    <img class="sticker squiggle" src="线条小狗/微信图片_20260813154514_28_27.png" alt="" style="top: 38%; right: 2%; width: 200px; height: 200px; animation-delay: 0.8s;" loading="lazy">
+    <div class="section-inner">
+      <h2 class="section-title">恋爱日常 <span class="title-deco">💕</span></h2>
+      <p class="section-subtitle">和你在一起的每一天都值得被记住</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="love-grid">
+        <!-- 拍立得 1 -->
+        <div class="love-card" style="--rot: -3deg;">
+          <a href="线条小狗/微信图片_20260813154458_14_27.png" target="_blank" class="love-photo" style="display:block; cursor:zoom-in;">
+            <img src="线条小狗/微信图片_20260813154458_14_27.png" alt="恋爱日常" loading="lazy">
+            <span class="love-hint">点击放大</span>
+          </a>
+          <span class="love-date">2026-08-01</span>
+          <p>今天的你，是全世界最可爱的小狗。</p>
+        </div>
+        <!-- 拍立得 2 -->
+        <div class="love-card" style="--rot: 2deg;">
+          <a href="线条小狗/微信图片_20260813154507_22_27.png" target="_blank" class="love-photo" style="display:block; cursor:zoom-in;">
+            <img src="线条小狗/微信图片_20260813154507_22_27.png" alt="恋爱日常" loading="lazy">
+            <span class="love-hint">点击放大</span>
+          </a>
+          <span class="love-date">2026-07-20</span>
+          <p>想变成小狗，赖在你身边不走啦。</p>
+        </div>
+        <!-- 拍立得 3 -->
+        <div class="love-card" style="--rot: -1deg;">
+          <a href="线条小狗/微信图片_20260813154516_30_27.png" target="_blank" class="love-photo" style="display:block; cursor:zoom-in;">
+            <img src="线条小狗/微信图片_20260813154516_30_27.png" alt="恋爱日常" loading="lazy">
+            <span class="love-hint">点击放大</span>
+          </a>
+          <span class="love-date">2026-07-08</span>
+          <p>两个人散步，连风都是甜的。</p>
+        </div>
+        <!-- 拍立得 4 -->
+        <div class="love-card" style="--rot: 1.5deg;">
+          <a href="线条小狗/微信图片_20260813154459_15_27.png" target="_blank" class="love-photo" style="display:block; cursor:zoom-in;">
+            <img src="线条小狗/微信图片_20260813154459_15_27.png" alt="恋爱日常" loading="lazy">
+            <span class="love-hint">点击放大</span>
+          </a>
+          <span class="love-date">2026-06-30</span>
+          <p>拼图拼到一半，抬头看到你，就笑了。</p>
+        </div>
+        <!-- 拍立得 5 -->
+        <div class="love-card" style="--rot: -2deg;">
+          <a href="线条小狗/微信图片_20260813154501_17_27.png" target="_blank" class="love-photo" style="display:block; cursor:zoom-in;">
+            <img src="线条小狗/微信图片_20260813154501_17_27.png" alt="恋爱日常" loading="lazy">
+            <span class="love-hint">点击放大</span>
+          </a>
+          <span class="love-date">2026-06-15</span>
+          <p>纪念日的蛋糕，甜不过你。</p>
+        </div>
+        <!-- 以后上传更多照片 -->
+        <div class="love-add" id="loveAdd" title="点击上传照片">
+          <span class="plus">＋</span>
+          <span>点击上传照片</span>
+        </div>
+        <input type="file" id="loveFileInput" accept="image/*" multiple style="display:none;">
+      </div>
+      <!-- 纪念日 + 心愿清单 -->
+      <div class="love-bottom">
+        <div class="love-days-card">
+          <div class="love-days-title">💕 我们的纪念日</div>
+          <div class="love-days-number">417</div>
+          <div class="love-days-unit">天</div>
+          <div class="love-days-date">从 2025.06.23 开始</div>
+        </div>
+        <div class="love-wishlist">
+          <h3>📝 想一起做的事</h3>
+          <div class="wish-item done">
+            <span class="wish-check">✓</span>
+            <span>一起看一场电影</span>
+          </div>
+          <div class="wish-item done">
+            <span class="wish-check">✓</span>
+            <span>一起去看海</span>
+          </div>
+          <div class="wish-item">
+            <span class="wish-check"></span>
+            <span>一起去迪士尼</span>
+          </div>
+          <div class="wish-item">
+            <span class="wish-check"></span>
+            <span>一起养一只小猫</span>
+          </div>
+          <div class="wish-item">
+            <span class="wish-check"></span>
+            <span>一起去看极光</span>
+          </div>
+        </div>
+      </div>
+      <p class="love-tip">💡 想更新照片时：把图片放进「线条小狗」文件夹，然后替换上面卡片里的图片路径即可。</p>
+    </div>
+  </section>
+
+  <!-- ===== 语录 ===== -->
+  <section class="section reveal" id="quote">
+    <span class="deco" style="top: 60px; left: 10%; animation-delay: 0.4s;">⭐</span>
+    <span class="deco" style="bottom: 40px; right: 10%; animation-delay: 1.3s;">💛</span>
+    <img class="sticker leaf" src="线条小狗/微信图片_20260813154508_23_27.png" alt="" style="top: 22%; left: 4%; width: 110px; height: 110px; animation-delay: 0.4s;" loading="lazy">
+    <div class="section-inner">
+      <div class="quote-grid">
+        <img class="quote-img"
+             src="线条小狗/微信图片_20260813154511_26_27.png"
+             alt="语录"
+             width="1320" height="2868"
+             loading="lazy">
+        <div>
+          <p class="quote-text">
+            生活再难，也要像小狗一样，简简单单地开心。
+          </p>
+          <p class="quote-author">—— 写给偶尔疲惫的自己</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 小确幸便签 ===== -->
+  <section class="section reveal" id="notes">
+    <span class="deco" style="top: 60px; left: 8%; animation-delay: 0.5s;">📌</span>
+    <span class="deco" style="top: 30%; right: 5%; animation-delay: 1.3s;">✨</span>
+    <div class="section-inner">
+      <h2 class="section-title">小确幸 <span class="title-deco">📸</span></h2>
+      <p class="section-subtitle">生活里那些微小而确实的幸福</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="notes-wall">
+        <div class="note" style="--rot: -2.5deg;">
+          <span class="note-date">2026-08-10</span>
+          <p>楼下咖啡店的新品意外好喝，开心了一整天 ☕</p>
+        </div>
+        <div class="note" style="--rot: 1.8deg;">
+          <span class="note-date">2026-08-05</span>
+          <p>傍晚散步看到好美的晚霞，停下来发了会呆 🌅</p>
+        </div>
+        <div class="note" style="--rot: -1.2deg;">
+          <span class="note-date">2026-08-01</span>
+          <p>收到朋友寄来的明信片，手写的温度真好 📮</p>
+        </div>
+        <div class="note" style="--rot: 2.2deg;">
+          <span class="note-date">2026-07-25</span>
+          <p>终于把想看的书看完了，满足感爆棚 📚</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ===== 想去的地方 ===== -->
+  <section class="section reveal" id="travel">
+    <span class="deco" style="top: 50px; left: 8%; animation-delay: 0.5s;">✈️</span>
+    <span class="deco" style="top: 30%; right: 5%; animation-delay: 1.3s;">🧳</span>
+    <div class="section-inner">
+      <h2 class="section-title">想去的地方 <span class="title-deco">🌍</span></h2>
+      <p class="section-subtitle">清单里藏着我们的约定</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="travel-grid">
+        <div class="travel-card">
+          <span class="travel-emoji">🗻</span>
+          <div class="travel-place">富士山</div>
+          <p class="travel-reason">想和你一起看雪。</p>
+        </div>
+        <div class="travel-card">
+          <span class="travel-emoji">🌊</span>
+          <div class="travel-place">圣托里尼</div>
+          <p class="travel-reason">蓝色屋顶太浪漫。</p>
+        </div>
+        <div class="travel-card">
+          <span class="travel-emoji">🏮</span>
+          <div class="travel-place">京都</div>
+          <p class="travel-reason">一起穿和服散步。</p>
+        </div>
+        <div class="travel-card">
+          <span class="travel-emoji">🌌</span>
+          <div class="travel-place">冰岛</div>
+          <p class="travel-reason">看极光许愿。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ===== 心水好物 ===== -->
+  <section class="section reveal" id="goods">
+    <span class="deco" style="top: 50px; right: 8%; animation-delay: 0.5s;">🛒</span>
+    <span class="deco" style="bottom: 40px; left: 5%; animation-delay: 1.3s;">🎁</span>
+    <div class="section-inner">
+      <h2 class="section-title">心水好物 <span class="title-deco">🛒</span></h2>
+      <p class="section-subtitle">那些让生活变温柔的小东西</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="goods-grid">
+        <div class="good-card">
+          <span class="good-emoji">🎧</span>
+          <div class="good-name">降噪耳机</div>
+          <p class="good-note">通勤路上的小世界。</p>
+        </div>
+        <div class="good-card">
+          <span class="good-emoji">🕯️</span>
+          <div class="good-name">香薰蜡烛</div>
+          <p class="good-note">睡前点一盏，安心入睡。</p>
+        </div>
+        <div class="good-card">
+          <span class="good-emoji">☕</span>
+          <div class="good-name">手冲咖啡壶</div>
+          <p class="good-note">周末早晨的仪式感。</p>
+        </div>
+        <div class="good-card">
+          <span class="good-emoji">📷</span>
+          <div class="good-name">拍立得</div>
+          <p class="good-note">把瞬间变成实体回忆。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 友情链接 ===== -->
+  <section class="section friends reveal" id="friends">
+    <span class="deco" style="top: 50px; left: 7%; animation-delay: 0.6s;">🔗</span>
+    <span class="deco" style="bottom: 40px; right: 6%; animation-delay: 1.4s;">💌</span>
+    <div class="section-inner">
+      <h2 class="section-title">友情链接 <span class="title-deco">🔗</span></h2>
+      <p class="section-subtitle">欢迎来这些小伙伴家串门</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="friends-grid">
+        <a href="#" class="friend-link"><span class="friend-emoji">🐶</span><span class="friend-name">小狗</span></a>
+        <a href="#" class="friend-link"><span class="friend-emoji">☁️</span><span class="friend-name">云朵</span></a>
+        <a href="#" class="friend-link"><span class="friend-emoji">🍰</span><span class="friend-name">甜点</span></a>
+        <a href="#" class="friend-link"><span class="friend-emoji">📚</span><span class="friend-name">书虫</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 留言板 ===== -->
+  <section class="section reveal" id="messages">
+    <span class="deco" style="top: 50px; right: 8%; animation-delay: 0.5s;">💬</span>
+    <div class="section-inner">
+      <h2 class="section-title">留言板 <span class="title-deco">💬</span></h2>
+      <p class="section-subtitle">来过的小伙伴说</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="messages-list">
+        <div class="message">
+          <span class="message-avatar">🐶</span>
+          <div class="message-bubble">
+            <div class="message-name">小狗</div>
+            <p class="message-text">页面好可爱！线条小狗也太治愈了吧～</p>
+          </div>
+        </div>
+        <div class="message">
+          <span class="message-avatar">☁️</span>
+          <div class="message-bubble">
+            <div class="message-name">云朵</div>
+            <p class="message-text">来串门啦，祝你们一直甜下去！</p>
+          </div>
+        </div>
+        <div class="message">
+          <span class="message-avatar">🍰</span>
+          <div class="message-bubble">
+            <div class="message-name">甜点</div>
+            <p class="message-text">恋爱日常太有爱了，被甜到了！</p>
+          </div>
+        </div>
+      </div>
+      <!-- 留言输入表单 -->
+      <div class="message-form">
+        <input type="text" class="msg-name-input" id="msgName" placeholder="你的昵称" maxlength="12">
+        <textarea class="msg-text-input" id="msgText" placeholder="说点什么吧..." rows="2" maxlength="200"></textarea>
+        <button class="msg-submit-btn" id="msgSubmit">发送 💌</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 联系我 ===== -->
+  <section class="section reveal" id="contact">
+    <span class="deco" style="top: 50px; left: 8%; animation-delay: 0.7s;">🐾</span>
+    <img class="sticker squircle" src="线条小狗/微信图片_20260813154515_29_27.png" alt="" style="bottom: 18%; right: 3%; width: 130px; height: 130px; animation-delay: 0.9s;" loading="lazy">
+    <div class="section-inner">
+      <h2 class="section-title">联系我 <span class="title-deco">📬</span></h2>
+      <p class="section-subtitle">有什么想说的，来找我玩呀</p>
+      <div class="hand-divider"></div>
+      <div style="height: 40px;"></div>
+      <div class="contact-card">
+        <h3>📬 来撩</h3>
+        <p>欢迎通过以下方式找到我，一起聊聊线条小狗、生活或者任何有趣的事～</p>
+        <div class="contact-links">
+          <a href="mailto:hello@example.com" class="contact-link">✉️ 邮箱</a>
+          <a href="#" class="contact-link" onclick="alert('微信号：15666529987')">💬 微信</a>
+          <a href="https://www.xiaohongshu.com" target="_blank" class="contact-link">📱 小红书</a>
+          <a href="https://weibo.com" target="_blank" class="contact-link">🐦 微博</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 页脚 ===== -->
+  <footer class="footer">
+    <!-- 装饰：骨头（页脚右侧） -->
+    <svg class="svg-bone" style="right: 10%; top: 30%; width: 40px; height: 16px; animation: float 4s 1s ease-in-out infinite;" viewBox="0 0 100 40" fill="currentColor">
+      <rect x="20" y="12" width="60" height="16" rx="4"/>
+      <circle cx="20" cy="14" r="10"/>
+      <circle cx="20" cy="26" r="10"/>
+      <circle cx="80" cy="14" r="10"/>
+      <circle cx="80" cy="26" r="10"/>
+    </svg>
+    <div class="hand-divider"></div>
+    <p>🐾 线条小狗主题个人主页 — 用最可爱的线条，画最暖的世界</p>
+    <p style="margin-top: 8px; opacity: 0.6;">© 2026 chuachua | 线条小狗 IP 版权归原作者所有</p>
+  </footer>
+
+  <!-- ===== 回到顶部 ===== -->
+  <div class="back-to-top" id="backToTop" title="回到顶部">↑</div>
+
+  <script>
+    (function() {
+      // ===== 导航栏滚动效果 =====
+      var nav = document.getElementById('nav');
+      var backToTop = document.getElementById('backToTop');
+      window.addEventListener('scroll', function() {
+        var scrollY = window.scrollY;
+        if (scrollY > 80) {
+          nav.classList.add('scrolled');
+        } else {
+          nav.classList.remove('scrolled');
+        }
+        if (scrollY > 400) {
+          backToTop.classList.add('visible');
+        } else {
+          backToTop.classList.remove('visible');
+        }
+      });
+
+      backToTop.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // ===== 滚动渐入动画 =====
+      var revealElements = document.querySelectorAll('.reveal');
+      var revealObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      revealElements.forEach(function(el) { revealObserver.observe(el); });
+
+      // ===== 统计数字递增动画 =====
+      var statNumbers = document.querySelectorAll('.stat-number');
+      var statObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            var el = entry.target;
+            var target = parseInt(el.getAttribute('data-target'), 10);
+            animateCount(el, target);
+            statObserver.unobserve(el);
+          }
+        });
+      }, { threshold: 0.5 });
+      statNumbers.forEach(function(el) { statObserver.observe(el); });
+
+      function animateCount(el, target) {
+        var duration = 1500;
+        var start = null;
+        function step(timestamp) {
+          if (!start) start = timestamp;
+          var progress = Math.min((timestamp - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(eased * target);
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = target;
+          }
+        }
+        requestAnimationFrame(step);
+      }
+    })();
+  </script>
+  <script>
+    // ===== 自动计算在一起的天数 =====
+    (function() {
+      var start = new Date(2025, 5, 23); // 2025年6月23日（月份从 0 开始，5 表示 6 月）
+      var now = new Date();
+      var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var diff = Math.round((todayStart - start) / (1000 * 60 * 60 * 24));
+      var days = diff + 1; // 在一起当天算第 1 天
+      var el = document.querySelector('.love-days-number');
+      if (el) {
+        el.textContent = days;
+      }
+    })();
+  </script>
+  <script>
+    // ===== 恋爱日常：点击上传照片 =====
+    (function() {
+      var loveAdd = document.getElementById('loveAdd');
+      var fileInput = document.getElementById('loveFileInput');
+      if (!loveAdd || !fileInput) return;
+
+      // 点击「＋」框 → 弹出文件选择器
+      loveAdd.addEventListener('click', function() {
+        fileInput.click();
+      });
+
+      // 选择照片后 → 生成新的拍立得卡片
+      fileInput.addEventListener('change', function(e) {
+        var files = e.target.files;
+        if (!files.length) return;
+
+        var grid = loveAdd.parentElement; // .love-grid
+        var list = Array.prototype.slice.call(files);
+
+        list.forEach(function(file) {
+          if (file.type.indexOf('image/') !== 0) return; // 只处理图片
+
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var dataUrl = ev.target.result;
+
+            // 随机旋转角度，让卡片有拼贴感
+            var rot = (Math.random() * 6 - 3).toFixed(1);
+
+            var card = document.createElement('div');
+            card.className = 'love-card';
+            card.style.setProperty('--rot', rot + 'deg');
+            card.innerHTML =
+              '<div class="love-photo" style="cursor:default;">' +
+                '<img src="' + dataUrl + '" alt="恋爱日常">' +
+              '</div>' +
+              '<span class="love-date">' + todayStr() + '</span>' +
+              '<p>新上传的照片</p>';
+
+            // 插入到「＋」框之前
+            grid.insertBefore(card, loveAdd);
+          };
+          reader.readAsDataURL(file);
+        });
+
+        // 清空，保证下次能再选同一张图
+        fileInput.value = '';
+      });
+
+      function todayStr() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = ('0' + (d.getMonth() + 1)).slice(-2);
+        var day = ('0' + d.getDate()).slice(-2);
+        return y + '-' + m + '-' + day;
+      }
+    })();
+  </script>
+  <script>
+    // ===== 留言板：发送留言 + localStorage 持久化 =====
+    (function() {
+      var STORAGE_KEY = 'chuachua_messages';
+      var btn = document.getElementById('msgSubmit');
+      var nameInput = document.getElementById('msgName');
+      var textInput = document.getElementById('msgText');
+      var msgList = document.querySelector('.messages-list');
+      if (!btn || !nameInput || !textInput || !msgList) return;
+
+      // 从 localStorage 加载已有留言（首次打开用默认留言）
+      var messages = [];
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          messages = JSON.parse(raw);
+        } else {
+          messages = [
+            { name: '小狗', text: '页面好可爱！线条小狗也太治愈了吧～' },
+            { name: '云朵', text: '来串门啦，祝你们一直甜下去！' },
+            { name: '甜点', text: '恋爱日常太有爱了，被甜到了！' }
+          ];
+          save();
+        }
+      } catch(e) {}
+      renderAll();
+
+      // 发送留言
+      btn.addEventListener('click', function() {
+        var name = nameInput.value.trim() || '匿名';
+        var text = textInput.value.trim();
+        if (!text) return;
+        messages.push({ name: name, text: text });
+        save();
+        renderAll();
+        textInput.value = '';
+        // 滚动到最右边
+        msgList.scrollTo({ left: msgList.scrollWidth, behavior: 'smooth' });
+      });
+
+      // Enter 发送
+      textInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          btn.click();
+        }
+      });
+
+      function renderAll() {
+        msgList.innerHTML = messages.map(function(msg) {
+          return '<div class="message">' +
+            '<span class="message-avatar">💬</span>' +
+            '<div class="message-bubble">' +
+              '<div class="message-name">' + esc(msg.name) + '</div>' +
+              '<p class="message-text">' + esc(msg.text) + '</p>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+        } catch(e) {}
+      }
+
+      function esc(str) {
+        var d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+      }
+    })();
+  </script>
+</body>
+</html>
